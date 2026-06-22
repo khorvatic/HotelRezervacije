@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="../Tests/Tests.csproj" Id="b994db07-f595-4a7e-8ad7-6ac9a55c8614" />
+  <Project Path="HotelRezervacije.API/HotelRezervacije.API.csproj" />
+  <Project Path="HotelRezervacije.Application/HotelRezervacije.Application.csproj" />
+  <Project Path="HotelRezervacije.Domain/HotelRezervacije.Domain.csproj" />
+  <Project Path="HotelRezervacije.Infrastructure/HotelRezervacije.Infrastructure.csproj" />
+</Solution>
