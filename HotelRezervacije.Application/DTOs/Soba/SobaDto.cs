@@ -7,7 +7,7 @@ namespace HotelRezervacije.Application.DTOs.Soba
     public class SobaDto
     {
         public int Id { get; set; }
-        public int BrojSobe { get; set; }
+        public string BrojSobe { get; set; }
         public int Kat { get; set; }
         public int HotelId { get; set; }
         public string HotelNaziv { get; set; }

@@ -13,6 +13,7 @@ namespace HotelRezervacije.Application.DTOs.Recenzija
         public int KorisnikId { get; set; }
         public string KorisnikIme { get; set; }
         public string KorisnikPrezime { get; set; }
+        public int HotelId { get; set; }
         public string HotelNaziv { get; set; }
     }
 }

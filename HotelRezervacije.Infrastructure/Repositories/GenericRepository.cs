@@ -35,6 +35,7 @@ namespace HotelRezervacije.Infrastructure.Repositories
         {
             _context.Set<T>().Update(entity);
         }
+
         public async Task DeleteAsync(int id)
         {
             var entity = await GetByIdAsync(id);
@@ -42,6 +43,11 @@ namespace HotelRezervacije.Infrastructure.Repositories
             {
                 _context.Set<T>().Remove(entity);
             }
+        }
+
+        public async Task SaveChangesAsync()
+        {
+            await _context.SaveChangesAsync();
         }
     }
 }
