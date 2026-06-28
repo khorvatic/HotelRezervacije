@@ -12,10 +12,25 @@ namespace HotelRezervacije.Application.Services
     public class HotelService : IHotelService
     {
         private readonly IHotelRepository _hotelRepository;
+        private readonly ISobaRepository _sobaRepository;
 
-        public HotelService(IHotelRepository hotelRepository)
+        public HotelService(IHotelRepository hotelRepository, ISobaRepository sobaRepository)
         {
             _hotelRepository = hotelRepository;
+            _sobaRepository = sobaRepository;
+        }
+
+        public async Task<IEnumerable<HotelDto>> GetAllAsync()
+        {
+            var hoteli = await _hotelRepository.GetAllAsync();
+            return hoteli.Select(h => new HotelDto {
+                Id = h.Id,
+                Naziv = h.Naziv,
+                Adresa = h.Adresa,
+                Grad = h.Grad,
+                Opis = h.Opis,
+                BrojZvjezdica = h.BrojZvjezdica
+            });
         }
 
         public async Task<HotelDto> CreateAsync(CreateHotelDto hotelDto)
@@ -92,6 +107,9 @@ namespace HotelRezervacije.Application.Services
         {
             var postojeci = await _hotelRepository.GetByIdAsync(id);
             if (postojeci == null) throw new NotFoundException("Hotel nije pronađen.");
+
+            var sobe = await _sobaRepository.GetSobeByHotelAsync(id);
+            if (sobe.Any()) throw new BusinessRuleException("Hotel ima postojece sobe i ne moze se obrisati dok se ne uklone");
 
             await _hotelRepository.DeleteAsync(id);
             await _hotelRepository.SaveChangesAsync();

@@ -4,6 +4,8 @@ using HotelRezervacije.Domain.Interfaces;
 using HotelRezervacije.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Identity;
 using HotelRezervacije.Domain.Models;
+using HotelRezervacije.Application.Interfaces;
+using HotelRezervacije.Application.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +25,11 @@ builder.Services.AddScoped<IHotelRepository, HotelRepository>();
 builder.Services.AddScoped<ITipSobeRepository, TipSobeRepository>();
 builder.Services.AddScoped<IUslugaRepository, UslugaRepository>();
 builder.Services.AddScoped<IRecenzijaRepository, RecenzijaRepository>();
+
+builder.Services.AddScoped<IHotelService, HotelService>();
+builder.Services.AddScoped<ISobaService, SobaService>();
+builder.Services.AddScoped<ITipSobeService, TipSobeService>();
+builder.Services.AddScoped<IUslugaService, UslugaService>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

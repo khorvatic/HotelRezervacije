@@ -16,7 +16,6 @@ namespace HotelRezervacije.Infrastructure.Data
         public DbSet<RezervacijaUsluga> RezervacijaUsluge { get; set; }
         public DbSet<Recenzija> Recenzije { get; set; }
         public DbSet<Placanje> Placanja { get; set; }
-        public object TipSobe { get; internal set; }
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {

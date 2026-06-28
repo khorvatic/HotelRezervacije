@@ -25,7 +25,7 @@ namespace HotelRezervacije.Application.Services
         public async Task<SobaDto> GetSobaByIdAsync(int id)
         {
             var soba = await _sobaRepository.GetByIdWithDetailsAsync(id);
-            if (soba == null) throw new NotFoundException("Soba ne postoji");)
+            if (soba == null) throw new NotFoundException("Soba ne postoji");
 
             return new SobaDto
             {

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using ToListAsyncMethod = Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions;
+using Microsoft.EntityFrameworkCore;
 
 namespace HotelRezervacije.Infrastructure.Repositories
 {
@@ -25,16 +25,22 @@ namespace HotelRezervacije.Infrastructure.Repositories
 
         public async Task<IEnumerable<Soba>> GetSlobodneSobeAsync(DateOnly datumOd, DateOnly datumDo)
         {
-            return await ToListAsyncMethod.ToListAsync(_context.Sobe
-                .Where(s => !s.Rezervacije.Any(r => r.Status != StatusRezervacije.Otkazana && r.DatumOd < datumDo && r.DatumDo > datumOd)));
+            return await _context.Sobe
+                .Include(s => s.TipSobe)
+                .Include(s => s.Hotel)
+                .Where(s => !s.Rezervacije.Any(r => r.Status != StatusRezervacije.Otkazana
+                        && r.DatumOd < datumDo && r.DatumDo < datumOd))
+                .ToListAsync();
+                
         }
 
         public async Task<IEnumerable<Soba>> GetSobeByHotelAsync(int hotelId)
         {
-            return await ToListAsyncMethod.ToListAsync(_context.Sobe
-                .Where(s => s.HotelId == hotelId)
+            return await _context.Sobe
+                .Include(s => s.Hotel)
                 .Include(s => s.TipSobe)
-                .Include(s => s.Hotel));
+                .Where(s => s.HotelId == hotelId)
+                .ToListAsync();
         }
 
         public async Task<Soba> GetByBrojSobeAndHotelIdAsync(string brojSobe, int hotelId)
