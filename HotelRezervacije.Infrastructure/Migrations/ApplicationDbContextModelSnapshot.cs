@@ -116,8 +116,8 @@ namespace HotelRezervacije.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateOnly>("DatumPlacanja")
-                        .HasColumnType("date");
+                    b.Property<DateTime>("DatumPlacanja")
+                        .HasColumnType("datetime2");
 
                     b.Property<decimal>("Iznos")
                         .HasPrecision(18, 2)
@@ -237,11 +237,15 @@ namespace HotelRezervacije.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("BrojSobe")
+                    b.Property<string>("BrojSobe")
+                        .IsRequired()
                         .HasMaxLength(10)
-                        .HasColumnType("int");
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<int>("HotelId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Kat")
                         .HasColumnType("int");
 
                     b.Property<int>("TipSobeId")
@@ -297,6 +301,18 @@ namespace HotelRezervacije.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Uloge");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Naziv = "Admin"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Naziv = "Korisnik"
+                        });
                 });
 
             modelBuilder.Entity("HotelRezervacije.Domain.Models.Usluga", b =>

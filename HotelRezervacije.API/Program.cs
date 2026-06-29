@@ -6,6 +6,9 @@ using Microsoft.AspNetCore.Identity;
 using HotelRezervacije.Domain.Models;
 using HotelRezervacije.Application.Interfaces;
 using HotelRezervacije.Application.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,13 +28,41 @@ builder.Services.AddScoped<IHotelRepository, HotelRepository>();
 builder.Services.AddScoped<ITipSobeRepository, TipSobeRepository>();
 builder.Services.AddScoped<IUslugaRepository, UslugaRepository>();
 builder.Services.AddScoped<IRecenzijaRepository, RecenzijaRepository>();
+builder.Services.AddScoped<IUlogaRepository, UlogaRepository>();
 
 builder.Services.AddScoped<IHotelService, HotelService>();
 builder.Services.AddScoped<ISobaService, SobaService>();
 builder.Services.AddScoped<ITipSobeService, TipSobeService>();
 builder.Services.AddScoped<IUslugaService, UslugaService>();
+builder.Services.AddScoped<IKorisnikService, KorisnikService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
+// JWT Authentication
+var jwtKey = builder.Configuration["Jwt:Key"];
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidateAudience = true,
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero
+    };
+});
+
+
+builder.Services.AddAuthorization();
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -42,6 +73,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

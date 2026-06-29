@@ -15,6 +15,11 @@ namespace HotelRezervacije.Infrastructure.Data.Configurations
             builder.Property(u => u.Naziv)
                 .IsRequired()
                 .HasMaxLength(50);
+
+            builder.HasData(
+                new Uloga { Id = 1, Naziv = "Admin" },
+                new Uloga { Id = 2, Naziv = "Korisnik" }
+            );
         }
     }
 }

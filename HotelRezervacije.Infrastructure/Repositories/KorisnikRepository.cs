@@ -18,5 +18,13 @@ namespace HotelRezervacije.Infrastructure.Repositories
         {
             return await _context.Korisnici.FirstOrDefaultAsync(k => k.Email == email);
         }
+
+        public async Task<Korisnik> GetByEmailWithRolesAsync(string email)
+        {
+            return await _context.Korisnici
+                .Include(k => k.KorisnikUloge)
+                    .ThenInclude(ku => ku.Uloga)
+                .FirstOrDefaultAsync(k => k.Email == email);
+        }
     }
 }

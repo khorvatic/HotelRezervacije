@@ -14,11 +14,13 @@ namespace HotelRezervacije.Application.Services
     {
         private readonly IPasswordHasher<Korisnik> _passwordHasher;
         private readonly IKorisnikRepository _korisnikRepository;
+        private readonly IUlogaRepository _ulogaRepository;
 
-        public KorisnikService(IPasswordHasher<Korisnik> passwordHasher, IKorisnikRepository korisnikRepository)
+        public KorisnikService(IPasswordHasher<Korisnik> passwordHasher, IKorisnikRepository korisnikRepository, IUlogaRepository ulogarepository)
         {
             _passwordHasher = passwordHasher;
             _korisnikRepository = korisnikRepository;
+            _ulogaRepository = ulogarepository;
         }
 
         public async Task<KorisnikDto> RegisterAsync(CreateKorisnikDto korisnikDto)
@@ -26,12 +28,19 @@ namespace HotelRezervacije.Application.Services
             var postojeci = await _korisnikRepository.GetByEmailAsync(korisnikDto.Email);
             if (postojeci != null) throw new BusinessRuleException("Korisnik s tim email-om vec postoji.");
 
+            var ulogaKorisnik = await _ulogaRepository.GetByNazivAsync("Korisnik");
+            if (ulogaKorisnik == null) throw new BusinessRuleException("Uloga 'Korisnik' nije definirana u bazi.");
+
             var korisnik = new Korisnik
             {
                 Ime = korisnikDto.Ime,
                 Prezime = korisnikDto.Prezime,
                 Email = korisnikDto.Email,
-                DatumRegistracije = DateOnly.FromDateTime(DateTime.Now)
+                DatumRegistracije = DateOnly.FromDateTime(DateTime.Now),
+                KorisnikUloge = new List<KorisnikUloga>
+                {
+                    new KorisnikUloga { Uloga = ulogaKorisnik }
+                }
             };
 
             korisnik.LozinkaHash = _passwordHasher.HashPassword(korisnik, korisnikDto.Lozinka);

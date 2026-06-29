@@ -11,6 +11,7 @@ namespace HotelRezervacije.API.Controllers
             NotFoundException => NotFound(new { message = ex.Message }),
             FormatException => StatusCode(403, new { message = ex.Message }),
             BusinessRuleException => BadRequest(new { message = ex.Message }),
+            UnauthorizedException => StatusCode(401, new {message =  ex.Message}),
             _ => StatusCode(500, new { message = "Doslo je do neocekivane greske" })
         };
 

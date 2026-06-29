@@ -9,5 +9,6 @@ namespace HotelRezervacije.Domain.Interfaces
     public interface IKorisnikRepository : IGenericRepository<Korisnik>
     {
         Task<Korisnik> GetByEmailAsync(string email);
+        Task<Korisnik> GetByEmailWithRolesAsync(string email);
     }
 }
