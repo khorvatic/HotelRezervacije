@@ -1,5 +1,6 @@
 ﻿using HotelRezervacije.Application.DTOs.Soba;
 using HotelRezervacije.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HotelRezervacije.API.Controllers
@@ -17,27 +18,13 @@ namespace HotelRezervacije.API.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<SobaDto>> GetById(int id)
         {
-            try
-            {
-                return Ok(await _sobaService.GetSobaByIdAsync(id));
-            }
-            catch (Exception ex)
-            {
-                return HandleException(ex);
-            }
+            return Ok(await _sobaService.GetSobaByIdAsync(id));
         }
 
         [HttpGet("hotel/{hotelId}")]
         public async Task<ActionResult<IEnumerable<SobaDto>>> GetByHotel(int hotelId)
         {
-            try
-            {
-                return Ok(_sobaService.GetSobeByHotelAsync(hotelId));
-            }
-            catch (Exception ex)
-            {
-                return HandleException(ex);
-            }
+            return Ok(_sobaService.GetSobeByHotelAsync(hotelId));
         }
 
         [HttpGet("slobodne")]
@@ -50,44 +37,26 @@ namespace HotelRezervacije.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<SobaDto>> Create(CreateSobaDto dto)
         {
-            try
-            {
-                var created = await _sobaService.CreateSobaAsync(dto);
-                return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
-            }
-            catch (Exception ex)
-            {
-                return HandleException(ex);
-            }
+            var created = await _sobaService.CreateSobaAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<SobaDto>> Update(int id, CreateSobaDto dto)
         {
-            try
-            {
-                return Ok(await _sobaService.UpdateSobaAsync(id, dto));
-            }
-            catch (Exception ex)
-            {
-                return HandleException(ex);
-            }
+            return Ok(await _sobaService.UpdateSobaAsync(id, dto));
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<SobaDto>> Delete(int id)
         {
-            try
-            {
-                await _sobaService.DeleteSobaAsync(id);
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                return HandleException(ex);
-            }
+            await _sobaService.DeleteSobaAsync(id);
+            return NoContent();
         }
 
     }

@@ -1,5 +1,6 @@
 ﻿using HotelRezervacije.Application.DTOs.TipSobe;
 using HotelRezervacije.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HotelRezervacije.API.Controllers
@@ -23,44 +24,30 @@ namespace HotelRezervacije.API.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<TipSobeDto>> GetById(int id)
         {
-            try
-            {
-                return Ok(await _tipSobeService.GetTipSobeByIdAsync(id));
-            }
-            catch (Exception ex) { return HandleException(ex); }
+            return Ok(await _tipSobeService.GetTipSobeByIdAsync(id));
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<TipSobeDto>> Create(CreateTipSobeDto dto)
         {
-            try
-            {
-                var created = await _tipSobeService.CreateTipSobeAsync(dto);
-                return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
-            }
-            catch (Exception ex) { return HandleException(ex); }
+            var created = await _tipSobeService.CreateTipSobeAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<TipSobeDto>> Update(int id, CreateTipSobeDto dto)
         {
-            try
-            {
-                return Ok(await _tipSobeService.UpdateTipSobeAsync(id, dto));
-            }
-            catch (Exception ex) { return HandleException(ex); }
+            return Ok(await _tipSobeService.UpdateTipSobeAsync(id, dto));
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<TipSobeDto>> Delete(int id)
         {
-            try
-            {
-                await _tipSobeService.DeleteTipSobeAsync(id);
-                return NoContent();
-
-            }
-            catch (Exception ex) { return HandleException(ex); }
+            await _tipSobeService.DeleteTipSobeAsync(id);
+            return NoContent();
         }
     }
 }

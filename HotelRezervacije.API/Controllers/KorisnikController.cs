@@ -1,4 +1,5 @@
-﻿using HotelRezervacije.Application.DTOs.Korisnik;
+﻿using HotelRezervacije.API.Extensions;
+using HotelRezervacije.Application.DTOs.Korisnik;
 using HotelRezervacije.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,33 +21,19 @@ namespace HotelRezervacije.API.Controllers
         [AllowAnonymous]
         public async Task<ActionResult<KorisnikDto>> Register(CreateKorisnikDto dto)
         {
-            try
-            {
-                var created = await _korisnikService.RegisterAsync(dto);
-                return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
-            }
-            catch (Exception ex)
-            {
-                return HandleException(ex);
-            }
+            var created = await _korisnikService.RegisterAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
         [HttpGet("{id}")]
         [Authorize]
         public async Task<ActionResult<KorisnikDto>> GetById(int id)
         {
-            var pozivateljId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            var pozivateljId = User.GetKorisnikId();
             if (id != pozivateljId && !User.IsInRole("Admin"))
                 return StatusCode(403, new { message = "Nemate pravo pregledavati podatke drugog korisnika" });
 
-            try
-            {
-                return Ok(await _korisnikService.GetByIdAsync(id));
-            }
-            catch (Exception ex)
-            {
-                return HandleException(ex);
-            }
+            return Ok(await _korisnikService.GetByIdAsync(id));
         }
 
         [HttpPut("{id}")]
@@ -55,8 +42,7 @@ namespace HotelRezervacije.API.Controllers
         {
             var pozivateljId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
 
-            try { return Ok(await _korisnikService.UpdateAsync(id, dto, pozivateljId)); }
-            catch (Exception ex) { return HandleException(ex); }
+            return Ok(await _korisnikService.UpdateAsync(id, dto, pozivateljId));
         }
     }
 }

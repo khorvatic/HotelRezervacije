@@ -17,14 +17,7 @@ namespace HotelRezervacije.API.Controllers
         [HttpPost("login")]
         public async Task<ActionResult<AuthResponseDto>> Login(LoginDto loginDto)
         {
-            try
-            {
-                return Ok(await _authService.LoginAsync(loginDto));
-            }
-            catch (Exception ex)
-            {
-                return HandleException(ex);
-            }
+            return Ok(await _authService.LoginAsync(loginDto));
         }
     }
 }

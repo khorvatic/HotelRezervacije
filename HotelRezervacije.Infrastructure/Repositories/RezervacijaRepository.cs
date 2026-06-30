@@ -25,5 +25,14 @@ namespace HotelRezervacije.Infrastructure.Repositories
                 .Where(r => r.KorisnikId == korisnikId)
                 .ToListAsync();
         }
+
+        public async Task<bool> PostojiPreklapajucaRezervacijaAsync(int sobaId, DateOnly datumOd, DateOnly datumDo, int? excludeRezervacijaId = null)
+        {
+            return await _context.Rezervacije.AnyAsync(r =>
+                r.SobaId == sobaId &&
+                r.Status != StatusRezervacije.Otkazana &&
+                r.DatumOd < datumDo && r.DatumDo > datumOd &&
+                (excludeRezervacijaId == null || r.Id != excludeRezervacijaId));
+        }
     }
 }

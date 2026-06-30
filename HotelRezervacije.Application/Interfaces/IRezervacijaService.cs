@@ -11,5 +11,6 @@ namespace HotelRezervacije.Application.Interfaces
         Task<IEnumerable<RezervacijaDto>> GetByKorisnikAsync(int korisnikId);
         Task<RezervacijaDto> CreateRezervacijaAsync(CreateRezervacijaDto dto, int korisnikId);
         Task OtkaziRezervacijuAsync(int rezervacijaId, int korisnikId);
+        Task<RezervacijaDto> UpdateRezervacijaAsync(int rezervacijaId, UpdateRezervacijaDto dto, int korisnikId);
     }
 }

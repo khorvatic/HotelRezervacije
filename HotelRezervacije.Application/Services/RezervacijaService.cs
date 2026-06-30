@@ -14,15 +14,15 @@ namespace HotelRezervacije.Application.Services
     {
         private readonly IRezervacijaRepository _rezervacijaRepository;
         private readonly ISobaRepository _sobaRepository;
-        private readonly IGenericRepository<Placanje> _placanjeRepository;
+        private readonly IUslugaRepository _uslugaRepository;
         private readonly IKorisnikRepository _korisnikRepository;
 
         public RezervacijaService(IRezervacijaRepository rezervacijaRepository, ISobaRepository sobaRepository, 
-            IGenericRepository<Placanje> placanjeRepository, IKorisnikRepository korisnikRepository)
+            IUslugaRepository uslugaRepository, IKorisnikRepository korisnikRepository)
         {
             _rezervacijaRepository = rezervacijaRepository;
             _sobaRepository = sobaRepository;
-            _placanjeRepository = placanjeRepository;
+            _uslugaRepository = uslugaRepository;
             _korisnikRepository = korisnikRepository;
         }
 
@@ -37,6 +37,9 @@ namespace HotelRezervacije.Application.Services
                 throw new BusinessRuleException("Soba nije slobodna za odabrani period.");
 
             int brojNoci = dto.DatumDo.DayNumber - dto.DatumOd.DayNumber;
+            if (brojNoci <= 0)
+                throw new BusinessRuleException("DatumDo mora biti nakon DatumOd.");
+
             Rezervacija rezervacija = new Rezervacija
             {
                 DatumOd = dto.DatumOd,
@@ -49,7 +52,16 @@ namespace HotelRezervacije.Application.Services
 
             if (dto.UslugaIds != null && dto.UslugaIds.Count > 0)
             {
-                rezervacija.RezervacijaUsluge = dto.UslugaIds.Select(id => new RezervacijaUsluga
+                var jedinstveniIds = dto.UslugaIds.Distinct().ToList();
+
+                foreach (var uslugaId in jedinstveniIds)
+                {
+                    var usluga = await _uslugaRepository.GetByIdAsync(uslugaId);
+                    if (usluga == null)
+                        throw new NotFoundException($"Usluga s ID-om {uslugaId} ne postoji.");
+                }
+
+                rezervacija.RezervacijaUsluge = jedinstveniIds.Select(id => new RezervacijaUsluga
                 {
                     UslugaId = id,
                     Rezervacija = rezervacija
@@ -131,6 +143,48 @@ namespace HotelRezervacije.Application.Services
             rezervacija.Status = StatusRezervacije.Otkazana;
             _rezervacijaRepository.Update(rezervacija);
             await _rezervacijaRepository.SaveChangesAsync();
+        }
+
+        public async Task<RezervacijaDto> UpdateRezervacijaAsync(int rezervacijaId, UpdateRezervacijaDto dto, int korisnikId)
+        {
+            var rezervacija = await _rezervacijaRepository.GetByIdAsync(rezervacijaId);
+            if (rezervacija == null) throw new NotFoundException("Rezervacija ne postoji.");
+
+            if (rezervacija.KorisnikId != korisnikId)
+                throw new ForbiddenException("Nemate pravo mijenjati ovu rezervaciju.");
+
+            if (rezervacija.Status == StatusRezervacije.Otkazana || rezervacija.Status == StatusRezervacije.Zavrsena)
+                throw new BusinessRuleException("Ne mozete mijenjati otkazanu ili zavrsenu rezervaciju.");
+
+            if (dto.DatumDo.DayNumber - dto.DatumOd.DayNumber <= 0)
+                throw new BusinessRuleException("DatumDo mora biti nakon DatumOd");
+
+            bool preklapa = await _rezervacijaRepository.PostojiPreklapajucaRezervacijaAsync(
+                rezervacija.SobaId, dto.DatumOd, dto.DatumDo, excludeRezervacijaId: rezervacijaId);
+            if (preklapa)
+                throw new BusinessRuleException("Soba nije slobodna za odabrani period.");
+
+            rezervacija.DatumOd = dto.DatumOd;
+            rezervacija.DatumDo = dto.DatumDo;
+            _rezervacijaRepository.Update(rezervacija);
+            await _rezervacijaRepository.SaveChangesAsync();
+
+            var soba = await _sobaRepository.GetByIdWithDetailsAsync(rezervacija.SobaId);
+            int brojNoci = dto.DatumDo.DayNumber - dto.DatumOd.DayNumber;
+
+            return new RezervacijaDto
+            {
+                Id = rezervacijaId,
+                DatumOd = rezervacija.DatumOd,
+                DatumDo = rezervacija.DatumDo,
+                DatumKreiranja = rezervacija.DatumKreiranja,
+                Status = rezervacija.Status.ToString(),
+                KorisnikId = korisnikId,
+                SobaId = rezervacija.SobaId,
+                BrojSobe = soba.BrojSobe,
+                HotelNaziv = soba.Hotel.Naziv,
+                UkupanIznos = brojNoci * soba.TipSobe.CijenaPoNoci
+            };
         }
     }
 }
